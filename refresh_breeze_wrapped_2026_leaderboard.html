@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refresh Breeze Wrapped 2026 · Cheki Scrapbook</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Montserrat (800, 900) & Plus Jakarta Sans (500, 700, 800) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- html-to-image CDN for crisp PNG export -->
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+
+  <style>
+    :root {
+      --paper-bg: #eef7f0;
+      --paper-desk: #dcece0;
+      --ink: #0f1f14;
+      --muted: #4b6353;
+      --rb-green: #15803d;
+      --rb-green-bright: #16a34a;
+      --rb-mint: #bbf7d0;
+      --polaroid-white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--paper-desk);
+      background-image: radial-gradient(rgba(21, 128, 61, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    .font-heading {
+      font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Story Container: Full-bleed on mobile, 9:16 scrapbook card centered on desktop */
+    .story-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--paper-bg);
+    }
+
+    @media (min-width: 520px) {
+      .story-shell {
+        width: min(410px, calc(92dvh * 9 / 16));
+        height: min(760px, 92dvh);
+        border-radius: 26px;
+        box-shadow:
+          0 24px 60px rgba(15, 31, 20, 0.16),
+          0 0 0 1px rgba(21, 128, 61, 0.16);
+      }
+    }
+
+    /* Subtle dot-paper texture */
+    .dot-paper {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(21, 128, 61, 0.15) 1px, transparent 1px);
+      background-size: 18px 18px;
+      opacity: 0.55;
+    }
+
+    /* Polaroid Frame */
+    .polaroid {
+      background: var(--polaroid-white);
+      border: 1px solid rgba(15, 31, 20, 0.08);
+      box-shadow:
+        0 10px 24px rgba(15, 31, 20, 0.12),
+        0 2px 6px rgba(15, 31, 20, 0.06);
+    }
+
+    /* Washi Tape strip */
+    .washi-tape {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 56px;
+      height: 16px;
+      background: rgba(134, 239, 172, 0.72);
+      border: 1px dashed rgba(21, 128, 61, 0.25);
+      box-shadow: 0 2px 4px rgba(15, 31, 20, 0.08);
+      z-index: 3;
+    }
+
+    /* Crop & zoom member faces cleanly */
+    .member-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      transform: scale(1.28);
+      transform-origin: center 22%;
+    }
+
+    .cover-photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+    }
+
+    /* Crisp entrance animations */
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .anim-item {
+      opacity: 0;
+      animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .anim-pop {
+      opacity: 0;
+      animation: popIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .progress-fill {
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #eef7f0; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #15803d; border-radius: 999px; }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-[100dvh] w-full relative">
+
+  <!-- Background Audio -->
+  <audio id="bgMusic" src="song.ogg" loop preload="auto"></audio>
+
+  <!-- Floating Music Toggle Button (Outside 9:16 Card) -->
+  <button
+    id="btnToggleMusic"
+    type="button"
+    class="fixed top-3.5 left-3.5 sm:top-5 sm:left-5 z-40 flex items-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-95 border border-[#15803d]/25 text-[#0f1f14] text-[12px] font-bold shadow-md transition-all"
+    title="Putar / jeda musik latar"
+  >
+    <svg id="musicIconOn" class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+    </svg>
+    <span id="musicLabel">Musik</span>
+  </button>
+
+  <!-- Floating "Foto Member" Button (Outside 9:16 Card) -->
+  <button
+    id="btnOpenPhotoModal"
+    type="button"
+    class="fixed top-3.5 right-3.5 sm:top-5 sm:right-5 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-95 border border-[#15803d]/25 text-[#0f1f14] text-[12px] font-bold shadow-md transition-all"
+    title="Atur foto member untuk avatar slide"
+  >
+    <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+    </svg>
+    <span>Foto Member</span>
+  </button>
+
+  <!-- Main 9:16 Story Container -->
+  <main id="storyContainer" class="story-shell z-10 flex flex-col justify-between select-none">
+
+    <!-- Soft Mint / Cream Scrapbook Backdrop -->
+    <div id="slideBg" class="absolute inset-0 transition-all duration-500"></div>
+    <div class="dot-paper"></div>
+
+    <!-- Top Bar: Progress Bars + Meta -->
+    <header class="relative z-20 px-4 pt-3.5 pb-1.5 pointer-events-none">
+      <div id="progressBar" class="flex gap-1 w-full mb-2.5"></div>
+      <div class="flex items-center justify-between text-[11.5px] font-bold tracking-tight text-[#0f1f14]">
+        <div class="flex items-center gap-1.5">
+          <img src="logo.webp" alt="RB" class="h-4 w-auto object-contain" />
+          <span>Cheki Rekap</span>
+          <span class="text-[#15803d]">·</span>
+          <span class="text-[#4b6353] font-semibold">2026</span>
+        </div>
+        <span id="slideCounter" class="font-heading text-[11px] font-extrabold text-[#15803d]">1 / 15</span>
+      </div>
+    </header>
+
+    <!-- Slide Content Area -->
+    <section id="slideContent" class="relative z-10 flex-1 flex flex-col justify-center px-5 py-2 overflow-hidden"></section>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="relative z-20 px-5 pb-4 pt-1 flex flex-col items-center gap-1.5">
+      <div class="w-full flex items-center justify-between gap-3">
+        <button
+          id="btnPrev"
+          type="button"
+          aria-label="Slide sebelumnya"
+          class="interactive-btn w-10 h-10 rounded-full bg-white hover:bg-[#dcfce7] active:scale-95 border border-[#0f1f14]/15 flex items-center justify-center text-[#0f1f14] shadow-sm transition-all"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <button
+          id="btnOpenShare"
+          type="button"
+          class="interactive-btn flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#15803d] hover:bg-[#16a34a] active:scale-95 text-white text-[12.5px] font-extrabold tracking-wide shadow-md shadow-[#15803d]/25 transition-all"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>Share Story</span>
+        </button>
+
+        <button
+          id="btnNext"
+          type="button"
+          aria-label="Slide berikutnya"
+          class="interactive-btn w-10 h-10 rounded-full bg-white hover:bg-[#dcfce7] active:scale-95 border border-[#0f1f14]/15 flex items-center justify-center text-[#0f1f14] shadow-sm transition-all"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <p id="bottomHint" class="text-[10.5px] font-bold text-[#4b6353] tracking-wide text-center h-4 transition-opacity duration-300">
+        Tap kanan untuk lanjut · swipe
+      </p>
+    </footer>
+  </main>
+
+  <!-- Share ke Story Modal -->
+  <div
+    id="shareModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0f1f14]/65 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Share ke Story"
+  >
+    <div class="relative w-full max-w-[380px] flex flex-col items-center">
+      <button
+        id="btnCloseShareModal"
+        type="button"
+        aria-label="Tutup modal"
+        class="absolute -top-2 right-0 sm:-right-3 z-30 w-10 h-10 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-95 border border-[#0f1f14]/15 flex items-center justify-center text-[#0f1f14] shadow-md transition-all"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Export Card (9:16) -->
+      <div class="w-[248px] sm:w-[270px] aspect-[9/16] rounded-2xl overflow-hidden shadow-2xl ring-2 ring-white bg-[#eef7f0] mt-2">
+        <div id="exportCard" class="relative w-full h-full flex flex-col justify-between overflow-hidden bg-[#eef7f0]">
+          <div id="exportBg" class="absolute inset-0"></div>
+          <div class="dot-paper"></div>
+          <div id="exportContent" class="relative z-10 flex-1 flex flex-col justify-center px-4 pt-6 pb-2"></div>
+          <div class="relative z-10 pb-3.5 pt-1.5 px-4 text-center">
+            <div class="w-8 h-[2px] bg-[#15803d] mx-auto mb-1.5 rounded-full"></div>
+            <p class="font-heading text-[7px] font-extrabold tracking-[0.14em] uppercase text-[#0f1f14] leading-relaxed">
+              REFRESH BREEZE WRAPPED 2026<br />
+              <span class="text-[#15803d]">refreshbreeze.web.id</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-3.5 text-[12px] text-white text-center font-medium">
+        Tap <span class="font-extrabold">Share Story</span>, lalu pilih <span class="font-extrabold">Instagram → Cerita</span>.
+      </p>
+
+      <div class="mt-3 w-full flex items-center justify-center gap-3">
+        <button
+          id="btnShareNative"
+          type="button"
+          class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#15803d] hover:bg-[#16a34a] active:scale-95 text-white text-[13px] font-extrabold shadow-lg transition-all"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span id="shareNativeLabel">Share Story</span>
+        </button>
+
+        <button
+          id="btnDownloadPng"
+          type="button"
+          class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-95 text-[#0f1f14] text-[13px] font-extrabold shadow-md transition-all"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span id="downloadPngLabel">Unduh</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Member Photo Uploader Modal -->
+  <div
+    id="photoModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0f1f14]/60 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Atur Foto Member"
+  >
+    <div class="w-full max-w-[380px] rounded-2xl bg-[#f7fcf8] border border-[#15803d]/20 shadow-2xl overflow-hidden flex flex-col max-h-[85dvh]">
+      <div class="px-5 py-4 border-b border-[#15803d]/15 flex items-center justify-between bg-white">
+        <div>
+          <h3 class="font-heading text-[15px] font-extrabold text-[#0f1f14] tracking-tight">
+            Foto <span class="text-[#15803d]">Member</span>
+          </h3>
+          <p class="text-[11px] text-[#4b6353] mt-0.5">Unggah foto lokal (maks 3 MB, aman untuk PNG)</p>
+        </div>
+        <button
+          id="btnClosePhotoModal"
+          type="button"
+          aria-label="Tutup modal foto"
+          class="w-8 h-8 rounded-full bg-[#eef7f0] hover:bg-[#dcfce7] flex items-center justify-center text-[#0f1f14] transition-all"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="photoUploaderList" class="p-4 flex flex-col gap-2.5 overflow-y-auto custom-scroll"></div>
+
+      <div class="px-5 py-3 border-t border-[#15803d]/15 bg-white flex items-center justify-between">
+        <button
+          id="btnResetAllPhotos"
+          type="button"
+          class="text-[12px] font-bold text-[#4b6353] hover:text-[#0f1f14] transition-colors"
+        >
+          Reset Semua
+        </button>
+        <button
+          id="btnDonePhotoModal"
+          type="button"
+          class="px-4 py-1.5 rounded-full bg-[#15803d] hover:bg-[#16a34a] text-white text-[12px] font-extrabold transition-all"
+        >
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="toast fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-12 opacity-0 pointer-events-none z-[60] px-4 py-2.5 rounded-full bg-[#0f1f14] text-white text-[12px] font-extrabold shadow-2xl whitespace-nowrap"
+  >
+    Berhasil!
+  </div>
+
+  <script>
+    const MEMBERS_LIST = [
+      { key: 'Acaa', initials: 'AC' },
+      { key: 'Cally', initials: 'CA' },
+      { key: 'Piya', initials: 'PI' },
+      { key: 'Cissi', initials: 'CI' },
+      { key: 'Channie', initials: 'CH' },
+      { key: 'YanYee', initials: 'YY' },
+      { key: 'Rara', initials: 'RR' },
+      { key: 'Sinta', initials: 'SI' }
+    ];
+
+    const memberPhotos = {
+      Acaa: 'aca.png',
+      Cissi: 'cissi.png',
+      Cally: 'cally.png',
+      Channie: 'channie.png',
+      Piya: 'piya.png',
+      YanYee: 'yanye.png',
+      Rara: 'rara.png',
+      Sinta: 'sinta.png',
+      Group: 'group.webp'
+    };
+
+    const SLIDES = [
+      {
+        id: 1,
+        type: 'cover',
+        bg: 'linear-gradient(165deg, #f3faf5 0%, #e4f4e9 60%, #d4eedc 100%)',
+        microTag: 'IDOL GROUP · TULUNGAGUNG',
+        subtitle: 'Siapa paling rajin cheki?',
+        prompt: 'Swipe buat buka album.'
+      },
+      {
+        id: 2,
+        type: 'leaderboard',
+        titleInk: 'Top 5',
+        titleGreen: 'Total Cheki',
+        tilt: '-1.2deg',
+        bg: 'linear-gradient(160deg, #f8fcf9 0%, #e6f4ea 100%)',
+        items: [
+          { rank: 1, name: 'Rian (@Riaanzz_)', score: '25' },
+          { rank: 2, name: 'Alfian (@mbonn.227)', score: '19' },
+          { rank: 3, name: 'Ferdy (@ikifer)', score: '15' },
+          { rank: 4, name: 'Fandy (@fandy_jatmiko)', score: '15' },
+          { rank: 5, name: 'Tiwul (@tiwulofdeath)', score: '15' }
+        ],
+        footnote: 'Akumulasi 11 event (2026), termasuk 1 cheki Sinta milik Tiwul (@tiwulofdeath).'
+      },
+      {
+        id: 3,
+        type: 'leaderboard',
+        titleInk: 'Ranking',
+        titleGreen: 'Semua Member',
+        compact: true,
+        tilt: '1deg',
+        bg: 'linear-gradient(165deg, #eef8f1 0%, #f9fdf9 55%, #dff2e5 100%)',
+        items: [
+          { rank: 1, name: 'Acaa', score: '106' },
+          { rank: 2, name: 'Cally', score: '56' },
+          { rank: 3, name: 'Piya (exmem)', score: '54' },
+          { rank: 4, name: 'Cissi', score: '51' },
+          { rank: 5, name: 'Channie', score: '35' },
+          { rank: 6, name: 'YanYee (exmem)', score: '18' },
+          { rank: 7, name: 'Sinta', score: '10' },
+          { rank: 8, name: 'Rara', score: '8' }
+        ],
+        footnote: 'Total kuantitas polaroid semua member 2026 (Piya & YanYee: ex-member).'
+      },
+      {
+        id: 4,
+        type: 'member',
+        member: 'Acaa',
+        initials: 'AC',
+        tilt: '-2deg',
+        bg: 'linear-gradient(160deg, #f4fbf6 0%, #e1f3e6 100%)',
+        items: [
+          { rank: 1, name: 'Rian (@Riaanzz_)', score: '23' },
+          { rank: 2, name: 'Eko Prasetio (@Budakfastfood)', score: '8' },
+          { rank: 3, name: 'Toni (@Alfatoni03)', score: '6' },
+          { rank: 4, name: 'Rohman Perkap (@dannnsayu)', score: '3' },
+          { rank: 5, name: 'Sandy (@asn.sann)', score: '3' }
+        ],
+        footnote: 'Total kuantitas cheki dengan Acaa (2026).'
+      },
+      {
+        id: 5,
+        type: 'member',
+        member: 'Cally',
+        initials: 'CA',
+        tilt: '-1.5deg',
+        bg: 'linear-gradient(155deg, #eef8f1 0%, #f7fcf8 60%, #e0f2e5 100%)',
+        items: [
+          { rank: 1, name: 'Fandy (@fandy_jatmiko)', score: '13' },
+          { rank: 2, name: 'Tiwul (@tiwulofdeath)', score: '11' },
+          { rank: 3, name: 'Alfian (@mbonn.227)', score: '6' },
+          { rank: 4, name: 'Filemon', score: '5' },
+          { rank: 5, name: 'Joel (@coklatkacang.co)', score: '4' }
+        ],
+        footnote: 'Total kuantitas cheki dengan Cally (2026).'
+      },
+      {
+        id: 6,
+        type: 'member',
+        member: 'Piya',
+        initials: 'PI',
+        tilt: '-1.8deg',
+        bg: 'linear-gradient(160deg, #f7fcf9 0%, #e0f2e5 100%)',
+        items: [
+          { rank: 1, name: 'Nico (@bukan.kuromi)', score: '14' },
+          { rank: 2, name: 'Piya (exmem)', score: '6' },
+          { rank: 3, name: 'Rizky Andro Galaxy (@galaxy.r0)', score: '5' },
+          { rank: 4, name: 'Ferdy (@ikifer)', score: '3' },
+          { rank: 5, name: 'Diovan (@_diovan)', score: '3' }
+        ],
+        footnote: 'Total kuantitas cheki dengan Piya (2026).'
+      },
+      {
+        id: 7,
+        type: 'member',
+        member: 'Cissi',
+        initials: 'CI',
+        tilt: '1.8deg',
+        bg: 'linear-gradient(165deg, #f7fcf8 0%, #e4f4e8 100%)',
+        items: [
+          { rank: 1, name: 'Arda', score: '5' },
+          { rank: 2, name: 'Kaka (@kakagumelar_)', score: '5' },
+          { rank: 3, name: 'Rizky Andro Galaxy (@galaxy.r0)', score: '3' },
+          { rank: 4, name: 'Rizal Abdul Basith (@reminiscentofher)', score: '3' },
+          { rank: 5, name: 'Yanfa (@yanfdlh)', score: '3' }
+        ],
+        footnote: 'Total kuantitas cheki dengan Cissi (2026).'
+      },
+      {
+        id: 8,
+        type: 'member',
+        member: 'Channie',
+        initials: 'CH',
+        tilt: '2deg',
+        bg: 'linear-gradient(165deg, #f4fbf6 0%, #e3f4e8 100%)',
+        items: [
+          { rank: 1, name: 'Alfian (@mbonn.227)', score: '10' },
+          { rank: 2, name: 'Anton (@Antoniuscozz)', score: '7' },
+          { rank: 3, name: 'Bebek', score: '5' },
+          { rank: 4, name: 'Mas Anton (@Antoniuscozz)', score: '2' },
+          { rank: 5, name: 'Rizal Abdul Basith (@reminiscentofher)', score: '2' }
+        ],
+        footnote: 'Total kuantitas cheki dengan Channie (2026).'
+      },
+      {
+        id: 9,
+        type: 'member',
+        member: 'YanYee',
+        initials: 'YY',
+        tilt: '-1.6deg',
+        bg: 'linear-gradient(160deg, #f3faf5 0%, #e1f3e6 100%)',
+        items: [
+          { rank: 1, name: 'Putra', score: '4' },
+          { rank: 2, name: 'Andika', score: '4' },
+          { rank: 3, name: 'YanYee (exmem)', score: '2' },
+          { rank: 4, name: 'Fidel (@fdzl.jpg)', score: '2' },
+          { rank: 5, name: 'Ferdy (@ikifer)', score: '2' }
+        ],
+        footnote: ''
+      },
+      {
+        id: 9,
+        type: 'member',
+        member: 'Rara',
+        initials: 'RR',
+        tilt: '-2deg',
+        bg: 'linear-gradient(160deg, #f5fbf7 0%, #dff2e5 100%)',
+        items: [
+          { rank: 1, name: 'Fandy (@fandy_jatmiko)', score: '2' },
+          { rank: 2, name: 'Latep', score: '1' },
+          { rank: 3, name: 'Kaka (@kakagumelar_)', score: '1' },
+          { rank: 4, name: 'Joel (@coklatkacang.co)', score: '1' },
+          { rank: 5, name: 'Alfian (@mbonn.227)', score: '1' }
+        ],
+        footnote: 'Total kuantitas cheki dengan Rara (2026).'
+      },
+      {
+        id: 10,
+        type: 'member',
+        member: 'Sinta',
+        initials: 'SI',
+        tilt: '1.6deg',
+        bg: 'linear-gradient(165deg, #f7fcf8 0%, #e1f3e6 100%)',
+        items: [
+          { rank: 1, name: 'Ferdy (@ikifer)', score: '5' },
+          { rank: 2, name: 'Danang (@danangsirep200)', score: '2' },
+          { rank: 3, name: 'Hamba Allah', score: '2' },
+          { rank: 4, name: 'Tiwul (@tiwulofdeath)', score: '1' }
+        ],
+        footnote: 'Total kuantitas cheki dengan Sinta (2026).'
+      },
+      {
+        id: 11,
+        type: 'member',
+        member: 'Group',
+        initials: 'RB',
+        tilt: '-1.5deg',
+        bg: 'linear-gradient(160deg, #f3faf5 0%, #e1f3e6 100%)',
+        items: [
+          { rank: 1, name: 'Joel (@coklatkacang.co)', score: '2' },
+          { rank: 2, name: 'Ferdy (@ikifer)', score: '1' },
+          { rank: 3, name: 'Rohman Perkap (@dannnsayu)', score: '1' },
+          { rank: 4, name: 'Surya Aji (@eir_nafnapulur)', score: '1' },
+          { rank: 5, name: 'Rendra (@Higashira_ao)', score: '1' }
+        ],
+        footnote: ''
+      },
+      {
+        id: 12,
+        type: 'leaderboard',
+        titleInk: 'Top 3',
+        titleGreen: 'Bulan Teramai',
+        tilt: '1deg',
+        bg: 'linear-gradient(165deg, #f7fcf8 0%, #e1f3e6 100%)',
+        items: [
+          { rank: 1, name: 'Februari', score: '103 Cheki' },
+          { rank: 2, name: 'Oktober', score: '50 Cheki' },
+          { rank: 3, name: 'Juli', score: '46 Cheki' }
+        ],
+        footnote: 'Bulan dengan jumlah cheki terbanyak sepanjang 2026.'
+      },
+      {
+        id: 13,
+        type: 'leaderboard',
+        titleInk: 'Top 5',
+        titleGreen: 'Kota Teramai',
+        tilt: '-1.2deg',
+        bg: 'linear-gradient(160deg, #f4fbf6 0%, #e1f3e6 100%)',
+        items: [
+          { rank: 1, name: 'Surabaya', score: '150 Cheki' },
+          { rank: 2, name: 'Malang', score: '62 Cheki' },
+          { rank: 3, name: 'Tulungagung', score: '57 Cheki' },
+          { rank: 4, name: 'Yogyakarta', score: '46 Cheki' },
+          { rank: 5, name: 'Blitar', score: '19 Cheki' }
+        ],
+        footnote: 'Akumulasi qty per kota dari 11 event 2026 (Pasuruan: 10 Cheki).'
+      },
+      {
+        id: 14,
+        type: 'recap',
+        titleInk: 'REKAP',
+        titleGreen: '2026',
+        bg: 'linear-gradient(165deg, #f3faf5 0%, #dff2e5 100%)',
+        stats: [
+          { value: '352', label: 'Total Cheki' },
+          { value: '11', label: 'Event 2026' }
+        ],
+        message: 'Terima kasih sudah selalu meramaikan booth cheki Refresh Breeze di 2026!'
+      }
+    ];
+
+    let currentIndex = 0;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let toastTimer = null;
+
+    const storyContainer = document.getElementById('storyContainer');
+    const slideBg = document.getElementById('slideBg');
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const slideContent = document.getElementById('slideContent');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const bottomHint = document.getElementById('bottomHint');
+
+    const shareModal = document.getElementById('shareModal');
+    const btnOpenShare = document.getElementById('btnOpenShare');
+    const btnCloseShareModal = document.getElementById('btnCloseShareModal');
+    const exportCard = document.getElementById('exportCard');
+    const exportBg = document.getElementById('exportBg');
+    const exportContent = document.getElementById('exportContent');
+    const btnShareNative = document.getElementById('btnShareNative');
+    const btnDownloadPng = document.getElementById('btnDownloadPng');
+    const shareNativeLabel = document.getElementById('shareNativeLabel');
+    const downloadPngLabel = document.getElementById('downloadPngLabel');
+
+    const photoModal = document.getElementById('photoModal');
+    const btnOpenPhotoModal = document.getElementById('btnOpenPhotoModal');
+    const btnClosePhotoModal = document.getElementById('btnClosePhotoModal');
+    const btnDonePhotoModal = document.getElementById('btnDonePhotoModal');
+    const btnResetAllPhotos = document.getElementById('btnResetAllPhotos');
+    const photoUploaderList = document.getElementById('photoUploaderList');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('translate-y-12', 'opacity-0');
+      toastEl.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('translate-y-0', 'opacity-100');
+        toastEl.classList.add('translate-y-12', 'opacity-0');
+      }, 2400);
+    }
+
+    function buildSlideHTML(slide, isExport = false) {
+      const anim = (delayMs, cls = 'anim-item') =>
+        isExport ? '' : `${cls}" style="animation-delay:${delayMs}ms`;
+
+      // 1. COVER SLIDE (Hero Group Polaroid)
+      if (slide.type === 'cover') {
+        const titleSize = isExport ? 'text-[22px]' : 'text-[30px]';
+        const polaroidW = isExport ? 'w-[180px]' : 'w-[248px]';
+        const imgH = isExport ? 'h-[126px]' : 'h-[178px]';
+
+        return `
+          <div class="flex flex-col items-center text-center w-full">
+            <p class="${isExport ? 'text-[7px]' : 'text-[9.5px]'} font-heading font-extrabold tracking-[0.2em] uppercase text-[#15803d] mb-2 ${anim(40)}">
+              ${slide.microTag}
+            </p>
+
+            <h1 class="font-heading font-black ${titleSize} leading-[1.02] tracking-tight text-[#0f1f14] uppercase ${anim(90)}">
+              Refresh <span class="text-[#15803d]">Breeze</span>
+            </h1>
+            <p class="${isExport ? 'text-[9px]' : 'text-[12px]'} font-bold text-[#4b6353] mt-1 mb-5 ${anim(130)}">
+              ${slide.subtitle}
+            </p>
+
+            <!-- Hero Polaroid with Group Photo -->
+            <div class="relative polaroid ${polaroidW} p-2.5 pb-5 rounded-sm ${anim(180, 'anim-pop')}" style="transform: rotate(-1.6deg);">
+              <div class="washi-tape"></div>
+              <div class="w-full ${imgH} overflow-hidden bg-[#dcece0]">
+                <img src="group.webp" alt="Refresh Breeze Group" class="cover-photo-img" />
+              </div>
+              <div class="mt-2.5 flex items-center justify-between px-0.5">
+                <span class="font-heading font-black ${isExport ? 'text-[9px]' : 'text-[12px]'} text-[#0f1f14] tracking-tight">WRAPPED 2026</span>
+                <span class="font-heading font-extrabold ${isExport ? 'text-[7px]' : 'text-[9px]'} text-[#15803d]">リフレッシュ・ブリーズ</span>
+              </div>
+            </div>
+
+            <p class="mt-5 ${isExport ? 'text-[9px]' : 'text-[12px]'} font-bold text-[#4b6353] ${anim(280)}">
+              ${slide.prompt}
+            </p>
+          </div>
+        `;
+      }
+
+      // 2. RECAP SLIDE (Slide 12)
+      if (slide.type === 'recap') {
+        const headingSize = isExport ? 'text-[22px]' : 'text-[30px]';
+        const valSize = isExport ? 'text-[20px]' : 'text-[28px]';
+        const lblSize = isExport ? 'text-[8.5px]' : 'text-[11px]';
+
+        const gridHTML = slide.stats
+          .map((st, idx) => {
+            const isHero = idx === 0;
+            const tilt = idx % 2 === 0 ? '-1.4deg' : '1.4deg';
+            const cardCls = isHero
+              ? 'relative bg-[#15803d] text-white'
+              : 'bg-white text-[#0f1f14]';
+            const valCls = isHero ? 'text-[#bbf7d0]' : 'text-[#15803d]';
+            const lblCls = isHero ? 'text-white/95' : 'text-[#0f1f14]';
+            const tape = isHero ? '<div class="washi-tape" style="width:38px;height:11px;top:-6px;"></div>' : '';
+
+            return `
+            <div class="polaroid rounded-sm ${isExport ? 'p-3' : 'p-4'} flex flex-col justify-between ${cardCls} ${anim(100 + idx * 55, 'anim-pop')}" style="transform: rotate(${tilt});">
+              ${tape}
+              <span class="font-heading font-black ${valSize} leading-none tracking-tight ${valCls}">
+                ${st.value}
+              </span>
+              <span class="${lblSize} font-bold ${lblCls} leading-snug mt-2">
+                ${st.label}
+              </span>
+            </div>
+          `;
+          })
+          .join('');
+
+        const replayBtn = isExport
+          ? ''
+          : `
+            <div class="mt-5 flex justify-center ${anim(380)}">
+              <button
+                type="button"
+                onclick="goToSlide(0)"
+                class="interactive-btn inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#0f1f14] hover:bg-[#15803d] active:scale-95 text-white text-[12px] font-extrabold shadow-md transition-all"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Putar Ulang</span>
+              </button>
+            </div>
+          `;
+
+        return `
+          <div class="w-full flex flex-col">
+            <div class="mb-4 text-center ${anim(40)}">
+              <p class="${isExport ? 'text-[7px]' : 'text-[9.5px]'} font-heading font-extrabold tracking-[0.2em] uppercase text-[#4b6353] mb-1">
+                REFRESH BREEZE · 2026
+              </p>
+              <h2 class="font-heading font-black ${headingSize} leading-none tracking-tight uppercase">
+                <span class="text-[#0f1f14]">${slide.titleInk}</span>
+                <span class="text-[#15803d]"> ${slide.titleGreen}</span>
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-2 ${isExport ? 'gap-2' : 'gap-3'} w-full">
+              ${gridHTML}
+            </div>
+
+            <p class="mt-4 ${isExport ? 'text-[9px]' : 'text-[12px]'} text-[#4b6353] font-semibold leading-relaxed text-center ${anim(340)}">
+              ${slide.message}
+            </p>
+            ${replayBtn}
+          </div>
+        `;
+      }
+
+      // 3. LEADERBOARD & MEMBER SLIDES (Slides 2 - 11)
+      const isMember = slide.type === 'member';
+      const headingSize = isExport
+        ? (isMember ? 'text-[15px]' : 'text-[18px]')
+        : (isMember ? 'text-[21px]' : 'text-[25px]');
+
+      let headerHTML = '';
+      if (isMember && slide.member === 'Group') {
+        const photoUrl = memberPhotos.Group || 'group.webp';
+        const polaroidW = isExport ? 'w-[168px]' : 'w-[228px]';
+        const imgH = isExport ? 'h-[112px]' : 'h-[154px]';
+        headerHTML = `
+          <div class="flex flex-col items-center text-center mb-3 ${anim(40)}">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-[#bbf7d0] text-[#15803d] font-heading font-extrabold ${isExport ? 'text-[7px]' : 'text-[9px]'} tracking-wider uppercase mb-0.5">
+              Cheki Leaderboard
+            </span>
+            <h2 class="font-heading font-black ${headingSize} leading-[1.08] tracking-tight text-[#0f1f14] mb-2.5">
+              Top 5 <span class="text-[#15803d]">Group</span>
+            </h2>
+            <div class="relative polaroid ${polaroidW} p-1.5 pb-3 rounded-sm" style="transform: rotate(-1.2deg);">
+              <div class="washi-tape" style="width: 44px; height: 12px; top: -7px;"></div>
+              <div class="w-full ${imgH} overflow-hidden bg-[#dcece0]">
+                <img src="${photoUrl}" alt="Refresh Breeze Group" class="cover-photo-img" />
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (isMember) {
+        const photoUrl = memberPhotos[slide.member];
+        const frameW = isExport ? 'w-20' : 'w-[108px]';
+        const imgH = isExport ? 'h-20' : 'h-[108px]';
+        const avatarInner = photoUrl
+          ? `<img src="${photoUrl}" alt="${slide.member}" class="w-full h-full object-cover object-top" />`
+          : `<span class="font-heading font-black ${isExport ? 'text-[16px]' : 'text-[24px]'} text-[#15803d]">${slide.initials}</span>`;
+
+        headerHTML = `
+          <div class="flex flex-col items-center text-center mb-3.5 ${anim(40)}">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-[#bbf7d0] text-[#15803d] font-heading font-extrabold ${isExport ? 'text-[7px]' : 'text-[9px]'} tracking-wider uppercase mb-0.5">
+              Cheki Leaderboard
+            </span>
+            <h2 class="font-heading font-black ${headingSize} leading-[1.08] tracking-tight text-[#0f1f14] mb-2.5">
+              Top 5 <span class="text-[#15803d]">${slide.member}</span>
+            </h2>
+            <div class="relative polaroid ${frameW} p-1.5 pb-3 rounded-sm" style="transform: rotate(${slide.tilt || '-2deg'});">
+              <div class="washi-tape" style="width: 34px; height: 10px; top: -6px;"></div>
+              <div class="w-full ${imgH} overflow-hidden bg-[#dcece0] flex items-center justify-center">
+                ${avatarInner}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        headerHTML = `
+          <div class="mb-4 ${anim(40)}">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#bbf7d0] text-[#15803d] font-heading font-extrabold ${isExport ? 'text-[7px]' : 'text-[9px]'} tracking-wider uppercase mb-1.5">
+              Refresh Breeze · 2026
+            </span>
+            <h2 class="font-heading font-black ${headingSize} leading-[1.08] tracking-tight">
+              <span class="text-[#0f1f14]">${slide.titleInk} </span>
+              <span class="text-[#15803d]">${slide.titleGreen}</span>
+            </h2>
+          </div>
+        `;
+      }
+
+      const isCompact = !!slide.compact;
+      const rowsHTML = slide.items
+        .map((item, idx) => {
+          if (item.rank === 1) {
+            const pad = isExport ? (isCompact ? 'px-2.5 py-1.5' : 'px-3 py-2.5') : (isCompact ? 'px-3.5 py-2' : 'px-4 py-3.5');
+            const rankSize = isExport ? (isCompact ? 'text-[14px]' : 'text-[18px]') : (isCompact ? 'text-[18px]' : 'text-[26px]');
+            const nameSize = isExport ? (isCompact ? 'text-[10px]' : 'text-[12px]') : (isCompact ? 'text-[13px]' : 'text-[16px]');
+            const scoreSize = isExport ? (isCompact ? 'text-[12px]' : 'text-[15px]') : (isCompact ? 'text-[16px]' : 'text-[21px]');
+
+            return `
+              <div
+                class="relative polaroid w-full rounded-sm ${pad} bg-[#15803d] text-white flex items-center justify-between gap-2 ${anim(95, 'anim-pop')}"
+                style="transform: rotate(${slide.tilt || '-1deg'});"
+              >
+                <div class="washi-tape" style="width: 44px; height: 12px; top: -7px;"></div>
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="font-heading font-black ${rankSize} leading-none tracking-tighter shrink-0 text-[#bbf7d0]">#1</span>
+                  <span class="${nameSize} font-extrabold truncate">${item.name}</span>
+                </div>
+                <span class="font-heading font-black ${scoreSize} leading-none shrink-0">${item.score}</span>
+              </div>
+            `;
+          }
+
+          const pad = isExport ? (isCompact ? 'px-2.5 py-1' : 'px-3 py-1.5') : (isCompact ? 'px-3.5 py-1.5' : 'px-4 py-2.5');
+          const rankSize = isExport ? (isCompact ? 'text-[10.5px]' : 'text-[13px]') : (isCompact ? 'text-[13.5px]' : 'text-[17px]');
+          const nameSize = isExport ? (isCompact ? 'text-[9px]' : 'text-[10.5px]') : (isCompact ? 'text-[12px]' : 'text-[13.5px]');
+          const scoreSize = isExport ? (isCompact ? 'text-[10.5px]' : 'text-[12.5px]') : (isCompact ? 'text-[13.5px]' : 'text-[16px]');
+
+          return `
+            <div class="polaroid w-full rounded-sm ${pad} flex items-center justify-between gap-2 ${anim(145 + idx * 45)}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-heading font-black ${rankSize} leading-none tracking-tight shrink-0 text-[#15803d]">#${item.rank}</span>
+                <span class="${nameSize} font-bold text-[#0f1f14] truncate">${item.name}</span>
+              </div>
+              <span class="font-heading font-extrabold ${scoreSize} leading-none text-[#0f1f14] shrink-0">${item.score}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="w-full flex flex-col">
+          ${headerHTML}
+          <div class="flex flex-col ${isExport ? (isCompact ? 'gap-1' : 'gap-1.5') : (isCompact ? 'gap-1.5' : 'gap-2.5')}">
+            ${rowsHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProgressBar() {
+      progressBar.innerHTML = SLIDES.map((_, idx) => {
+        const isDoneOrCurrent = idx <= currentIndex;
+        const barColor = idx === currentIndex ? '#15803d' : '#0f1f14';
+        return `
+          <div class="h-[3px] flex-1 rounded-full bg-[#0f1f14]/15 overflow-hidden">
+            <div
+              class="progress-fill h-full rounded-full"
+              style="width:${isDoneOrCurrent ? '100%' : '0%'}; background-color:${barColor}; opacity:${idx === currentIndex ? '1' : '0.45'};"
+            ></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSlide() {
+      const slide = SLIDES[currentIndex];
+      slideBg.style.background = slide.bg;
+      slideCounter.textContent = `${currentIndex + 1} / ${SLIDES.length}`;
+      renderProgressBar();
+      slideContent.innerHTML = buildSlideHTML(slide, false);
+
+      btnPrev.classList.toggle('opacity-0', currentIndex === 0);
+      btnPrev.classList.toggle('pointer-events-none', currentIndex === 0);
+      btnNext.classList.toggle('opacity-35', currentIndex === SLIDES.length - 1);
+      bottomHint.style.opacity = currentIndex === 0 ? '1' : '0';
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= SLIDES.length) return;
+      currentIndex = index;
+      renderSlide();
+    }
+
+    function nextSlide() {
+      if (currentIndex < SLIDES.length - 1) {
+        currentIndex++;
+        renderSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderSlide();
+      }
+    }
+
+    storyContainer.addEventListener('click', (e) => {
+      if (e.target.closest('.interactive-btn')) return;
+      const rect = storyContainer.getBoundingClientRect();
+      const ratio = (e.clientX - rect.left) / rect.width;
+      if (ratio < 0.3) prevSlide();
+      else nextSlide();
+    });
+
+    storyContainer.addEventListener('touchstart', (e) => {
+      if (e.target.closest('.interactive-btn')) return;
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    storyContainer.addEventListener('touchend', (e) => {
+      if (e.target.closest('.interactive-btn')) return;
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (!shareModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeShareModal();
+        return;
+      }
+      if (!photoModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closePhotoModal();
+        return;
+      }
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    btnPrev.addEventListener('click', (e) => { e.stopPropagation(); prevSlide(); });
+    btnNext.addEventListener('click', (e) => { e.stopPropagation(); nextSlide(); });
+
+    function openShareModal() {
+      const slide = SLIDES[currentIndex];
+      exportBg.style.background = slide.bg;
+      exportContent.innerHTML = buildSlideHTML(slide, true);
+      shareModal.classList.remove('hidden');
+      shareModal.classList.add('flex');
+    }
+
+    function closeShareModal() {
+      shareModal.classList.add('hidden');
+      shareModal.classList.remove('flex');
+    }
+
+    btnOpenShare.addEventListener('click', (e) => { e.stopPropagation(); openShareModal(); });
+    btnCloseShareModal.addEventListener('click', closeShareModal);
+    shareModal.addEventListener('click', (e) => { if (e.target === shareModal) closeShareModal(); });
+
+    async function generateSlideBlob() {
+      if (typeof htmlToImage === 'undefined') throw new Error('html-to-image belum siap.');
+      return await htmlToImage.toBlob(exportCard, {
+        pixelRatio: 3,
+        cacheBust: true,
+        backgroundColor: '#eef7f0'
+      });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    btnShareNative.addEventListener('click', async () => {
+      const filename = `refresh-breeze-wrapped-2026-slide-${currentIndex + 1}.png`;
+      shareNativeLabel.textContent = 'Menyiapkan...';
+      btnShareNative.disabled = true;
+      try {
+        const blob = await generateSlideBlob();
+        if (!blob) throw new Error('Gagal merender gambar.');
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Refresh Breeze Wrapped 2026',
+            text: 'Lihat Refresh Breeze Wrapped 2026 Leaderboard!'
+          });
+          showToast('Siap dibagikan ke Story!');
+        } else {
+          triggerDownload(blob, filename);
+          showToast('Gambar diunduh! Upload ke IG Story.');
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') showToast('Gagal memproses gambar. Coba Unduh.');
+      } finally {
+        shareNativeLabel.textContent = 'Share Story';
+        btnShareNative.disabled = false;
+      }
+    });
+
+    btnDownloadPng.addEventListener('click', async () => {
+      const filename = `refresh-breeze-wrapped-2026-slide-${currentIndex + 1}.png`;
+      downloadPngLabel.textContent = 'Mengunduh...';
+      btnDownloadPng.disabled = true;
+      try {
+        const blob = await generateSlideBlob();
+        if (!blob) throw new Error('Gagal merender gambar.');
+        triggerDownload(blob, filename);
+        showToast(`Disimpan: ${filename}`);
+      } catch (err) {
+        showToast('Gagal mengunduh gambar.');
+      } finally {
+        downloadPngLabel.textContent = 'Unduh';
+        btnDownloadPng.disabled = false;
+      }
+    });
+
+    function renderPhotoUploaderList() {
+      photoUploaderList.innerHTML = MEMBERS_LIST.map((m) => {
+        const currentPhoto = memberPhotos[m.key];
+        const previewInner = currentPhoto
+          ? `<img src="${currentPhoto}" alt="${m.key}" class="member-avatar-img" />`
+          : `<span class="font-heading font-black text-[13px] text-[#15803d]">${m.initials}</span>`;
+
+        return `
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white border border-[#15803d]/15 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-lg overflow-hidden bg-[#dcece0] border border-[#15803d]/30 flex items-center justify-center shrink-0">
+                ${previewInner}
+              </div>
+              <div class="min-w-0">
+                <p class="text-[13px] font-bold text-[#0f1f14] truncate">${m.key}</p>
+                <p class="text-[10.5px] text-[#4b6353]">${currentPhoto ? 'Foto terpasang' : 'Monogram default'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${currentPhoto ? `<button type="button" onclick="clearMemberPhoto('${m.key}')" class="px-2.5 py-1.5 rounded-lg bg-[#eef7f0] hover:bg-[#dcfce7] text-[11px] font-bold text-[#0f1f14] transition-all">Hapus</button>` : ''}
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-[#15803d] hover:bg-[#16a34a] text-white text-[11px] font-extrabold transition-all">
+                Pilih
+                <input type="file" accept="image/*" class="hidden" onchange="handleMemberPhotoUpload(event, '${m.key}')" />
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleMemberPhotoUpload(event, memberKey) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Pilih file gambar yang valid.');
+        return;
+      }
+      if (file.size > 3 * 1024 * 1024) {
+        showToast('Ukuran foto maksimal 3 MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        memberPhotos[memberKey] = e.target.result;
+        renderPhotoUploaderList();
+        renderSlide();
+        showToast(`Foto ${memberKey} diperbarui!`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearMemberPhoto(memberKey) {
+      delete memberPhotos[memberKey];
+      renderPhotoUploaderList();
+      renderSlide();
+      showToast(`Foto ${memberKey} direset.`);
+    }
+
+    function openPhotoModal() {
+      renderPhotoUploaderList();
+      photoModal.classList.remove('hidden');
+      photoModal.classList.add('flex');
+    }
+
+    function closePhotoModal() {
+      photoModal.classList.add('hidden');
+      photoModal.classList.remove('flex');
+    }
+
+    btnOpenPhotoModal.addEventListener('click', openPhotoModal);
+    btnClosePhotoModal.addEventListener('click', closePhotoModal);
+    btnDonePhotoModal.addEventListener('click', closePhotoModal);
+    photoModal.addEventListener('click', (e) => { if (e.target === photoModal) closePhotoModal(); });
+
+    btnResetAllPhotos.addEventListener('click', () => {
+      MEMBERS_LIST.forEach((m) => delete memberPhotos[m.key]);
+      renderPhotoUploaderList();
+      renderSlide();
+      showToast('Semua foto member direset.');
+    });
+
+    window.goToSlide = goToSlide;
+    window.handleMemberPhotoUpload = handleMemberPhotoUpload;
+    window.clearMemberPhoto = clearMemberPhoto;
+
+    // Background Music (starts at 03:57.11 with smooth fade in/out)
+    const bgMusic = document.getElementById('bgMusic');
+    const btnToggleMusic = document.getElementById('btnToggleMusic');
+    const musicLabel = document.getElementById('musicLabel');
+    const START_TIME = 237.11;
+    let musicStarted = false;
+    let fadeRaf = null;
+
+    function fadeVolume(target, durationMs, onDone) {
+      if (fadeRaf) cancelAnimationFrame(fadeRaf);
+      const startVol = bgMusic.volume;
+      const startTime = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        bgMusic.volume = startVol + (target - startVol) * t;
+        if (t < 1) fadeRaf = requestAnimationFrame(step);
+        else { fadeRaf = null; if (onDone) onDone(); }
+      }
+      fadeRaf = requestAnimationFrame(step);
+    }
+
+    function updateMusicUI() {
+      musicLabel.textContent = bgMusic.paused ? 'Play' : 'Musik';
+    }
+
+    function seekToStart() {
+      if (bgMusic.readyState >= 1) {
+        try { bgMusic.currentTime = START_TIME; } catch (_) {}
+      } else {
+        bgMusic.addEventListener('loadedmetadata', () => {
+          try { bgMusic.currentTime = START_TIME; } catch (_) {}
+        }, { once: true });
+      }
+    }
+
+    function startMusicOnce() {
+      if (musicStarted || !bgMusic.paused) return;
+      seekToStart();
+      bgMusic.volume = 0;
+      bgMusic.play().then(() => {
+        musicStarted = true;
+        updateMusicUI();
+        fadeVolume(1, 300);
+      }).catch(() => {
+        updateMusicUI();
+      });
+    }
+
+    btnToggleMusic.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!musicStarted) {
+        seekToStart();
+        bgMusic.volume = 0;
+      }
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+          musicStarted = true;
+          updateMusicUI();
+          fadeVolume(1, 250);
+        }).catch(() => {
+          showToast('Browser memblokir audio, coba klik lagi.');
+        });
+      } else {
+        fadeVolume(0, 200, () => {
+          bgMusic.pause();
+          updateMusicUI();
+        });
+      }
+    });
+
+    // Start on first real gesture (retries safely until started)
+    document.addEventListener('click', startMusicOnce);
+    document.addEventListener('touchstart', startMusicOnce, { passive: true });
+    document.addEventListener('keydown', startMusicOnce);
+
+    renderSlide();
+  </script>
+</body>
+</html>
