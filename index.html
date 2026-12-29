@@ -792,45 +792,33 @@
         `;
       }
 
-      // 2. RECAP SLIDE (Slide 12)
+      // 2. RECAP SLIDE (Slide 15)
       if (slide.type === 'recap') {
         const headingSize = isExport ? 'text-[22px]' : 'text-[30px]';
-        const valSize = isExport ? 'text-[20px]' : 'text-[28px]';
-        const lblSize = isExport ? 'text-[8.5px]' : 'text-[11px]';
+        const valSize = isExport ? 'text-[42px]' : 'text-[58px]';
+        const lblSize = isExport ? 'text-[9px]' : 'text-[12px]';
+        const st = slide.stats[0];
 
-        const gridHTML = slide.stats
-          .map((st, idx) => {
-            const isHero = idx === 0;
-            const tilt = idx % 2 === 0 ? '-1.4deg' : '1.4deg';
-            const cardCls = isHero
-              ? 'relative bg-[#15803d] text-white'
-              : 'bg-white text-[#0f1f14]';
-            const valCls = isHero ? 'text-[#bbf7d0]' : 'text-[#15803d]';
-            const lblCls = isHero ? 'text-white/95' : 'text-[#0f1f14]';
-            const tape = isHero ? '<div class="washi-tape" style="width:38px;height:11px;top:-6px;"></div>' : '';
-
-            return `
-            <div class="polaroid rounded-sm ${isExport ? 'p-3' : 'p-4'} flex flex-col justify-between ${cardCls} ${anim(100 + idx * 55, 'anim-pop')}" style="transform: rotate(${tilt});">
-              ${tape}
-              <span class="font-heading font-black ${valSize} leading-none tracking-tight ${valCls}">
-                ${st.value}
-              </span>
-              <span class="${lblSize} font-bold ${lblCls} leading-snug mt-2">
-                ${st.label}
-              </span>
-            </div>
-          `;
-          })
-          .join('');
+        const heroCard = `
+          <div class="relative polaroid mx-auto ${isExport ? 'w-[168px] py-5 px-4' : 'w-[216px] py-7 px-6'} rounded-sm flex flex-col items-center justify-center text-center ${anim(110, 'anim-pop')}" style="transform: rotate(-1.5deg);">
+            <div class="washi-tape" style="width: 48px; height: 13px; top: -7px;"></div>
+            <span class="font-heading font-black ${valSize} leading-none tracking-tight text-[#15803d]">
+              ${st.value}
+            </span>
+            <span class="font-heading font-extrabold ${lblSize} tracking-[0.18em] uppercase text-[#0f1f14] mt-2">
+              ${st.label}
+            </span>
+          </div>
+        `;
 
         const replayBtn = isExport
           ? ''
           : `
-            <div class="mt-5 flex justify-center ${anim(380)}">
+            <div class="mt-6 flex justify-center ${anim(340)}">
               <button
                 type="button"
                 onclick="goToSlide(0)"
-                class="interactive-btn inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#0f1f14] hover:bg-[#15803d] active:scale-95 text-white text-[12px] font-extrabold shadow-md transition-all"
+                class="interactive-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#15803d] hover:bg-[#16a34a] active:scale-95 text-white text-[12px] font-extrabold shadow-md transition-all"
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -841,10 +829,10 @@
           `;
 
         return `
-          <div class="w-full flex flex-col">
-            <div class="mb-4 text-center ${anim(40)}">
-              <p class="${isExport ? 'text-[7px]' : 'text-[9.5px]'} font-heading font-extrabold tracking-[0.2em] uppercase text-[#4b6353] mb-1">
-                REFRESH BREEZE · 2026
+          <div class="w-full flex flex-col items-center text-center">
+            <div class="mb-5 text-center ${anim(40)}">
+              <p class="${isExport ? 'text-[7px]' : 'text-[9.5px]'} font-heading font-extrabold tracking-[0.22em] uppercase text-[#4b6353] mb-1">
+                Refresh Breeze · 2026
               </p>
               <h2 class="font-heading font-black ${headingSize} leading-none tracking-tight uppercase">
                 <span class="text-[#0f1f14]">${slide.titleInk}</span>
@@ -852,11 +840,9 @@
               </h2>
             </div>
 
-            <div class="grid ${slide.stats.length === 1 ? 'grid-cols-1 max-w-[200px] mx-auto' : 'grid-cols-2'} ${isExport ? 'gap-2' : 'gap-3'} w-full">
-              ${gridHTML}
-            </div>
+            ${heroCard}
 
-            <p class="mt-4 ${isExport ? 'text-[9px]' : 'text-[12px]'} text-[#4b6353] font-semibold leading-relaxed text-center ${anim(340)}">
+            <p class="mt-5 max-w-[260px] ${isExport ? 'text-[9px]' : 'text-[12px]'} text-[#4b6353] font-semibold leading-relaxed text-center ${anim(260)}">
               ${slide.message}
             </p>
             ${replayBtn}
