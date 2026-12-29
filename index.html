@@ -42,11 +42,59 @@
       width: 100%;
       height: 100%;
       background-color: var(--paper-desk);
-      background-image: radial-gradient(rgba(21, 128, 61, 0.14) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-image: radial-gradient(rgba(21, 128, 61, 0.22) 1.6px, transparent 1.6px);
+      background-size: 22px 22px;
       color: var(--ink);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Dark Mode Overrides */
+    html.dark {
+      --paper-bg: #0c140f;
+      --paper-desk: #070b08;
+      --ink: #eef7f0;
+      --muted: #9eb3a5;
+      --rb-green: #22c55e;
+      --rb-green-bright: #4ade80;
+      --rb-mint: #14532d;
+      --polaroid-white: #132018;
+    }
+
+    html.dark body {
+      background-image: radial-gradient(rgba(74, 222, 128, 0.16) 1.6px, transparent 1.6px);
+    }
+
+    html.dark .dot-paper {
+      background-image: radial-gradient(rgba(74, 222, 128, 0.18) 1.6px, transparent 1.6px);
+      opacity: 0.7;
+    }
+
+    html.dark .story-shell {
+      background-color: var(--paper-bg) !important;
+    }
+
+    html.dark #slideBg,
+    html.dark #exportBg {
+      opacity: 0.12;
+    }
+
+    html.dark .polaroid {
+      background: var(--polaroid-white);
+      border-color: rgba(74, 222, 128, 0.18);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    html.dark .text-\[\#0f1f14\] { color: #eef7f0 !important; }
+    html.dark .text-\[\#4b6353\] { color: #9eb3a5 !important; }
+    html.dark .text-\[\#15803d\] { color: #4ade80 !important; }
+    html.dark .bg-white { background-color: #132018 !important; }
+    html.dark .bg-\[\#15803d\] { background-color: #16a34a !important; }
+    html.dark .bg-\[\#eef7f0\] { background-color: #0c140f !important; }
+    html.dark .washi-tape {
+      background: rgba(34, 197, 94, 0.45);
+      border-color: rgba(74, 222, 128, 0.35);
     }
 
     .font-heading {
@@ -73,14 +121,14 @@
       }
     }
 
-    /* Subtle dot-paper texture */
+    /* Dot-paper texture (bigger, clearer dots) */
     .dot-paper {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background-image: radial-gradient(rgba(21, 128, 61, 0.15) 1px, transparent 1px);
-      background-size: 18px 18px;
-      opacity: 0.55;
+      background-image: radial-gradient(rgba(21, 128, 61, 0.24) 1.6px, transparent 1.6px);
+      background-size: 20px 20px;
+      opacity: 0.72;
     }
 
     /* Polaroid Frame */
@@ -195,7 +243,24 @@
           <span class="text-[#15803d]">·</span>
           <span class="text-[#4b6353] font-semibold">2026</span>
         </div>
-        <span id="slideCounter" class="font-heading text-[11px] font-extrabold text-[#15803d]">1 / 15</span>
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <button
+            id="btnToggleTheme"
+            type="button"
+            aria-label="Ubah tema terang/gelap"
+            class="interactive-btn w-6 h-6 rounded-full bg-white/80 border border-[#15803d]/25 flex items-center justify-center text-[#15803d] transition-all"
+            title="Light / Dark"
+          >
+            <svg id="themeIconSun" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <svg id="themeIconMoon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+          </button>
+          <span id="slideCounter" class="font-heading text-[11px] font-extrabold text-[#15803d]">1 / 15</span>
+        </div>
       </div>
     </header>
 
@@ -1238,6 +1303,32 @@
     document.addEventListener('click', startMusicOnce);
     document.addEventListener('touchstart', startMusicOnce, { passive: true });
     document.addEventListener('keydown', startMusicOnce);
+
+    // Theme: follow system preference by default, allow manual toggle (Light/Dark)
+    const btnToggleTheme = document.getElementById('btnToggleTheme');
+    const themeIconSun = document.getElementById('themeIconSun');
+    const themeIconMoon = document.getElementById('themeIconMoon');
+    const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      themeIconSun.classList.toggle('hidden', !isDark);
+      themeIconMoon.classList.toggle('hidden', isDark);
+    }
+
+    const savedTheme = localStorage.getItem('rb-theme');
+    applyTheme(savedTheme ? savedTheme === 'dark' : mqDark.matches);
+
+    mqDark.addEventListener('change', (e) => {
+      if (!localStorage.getItem('rb-theme')) applyTheme(e.matches);
+    });
+
+    btnToggleTheme.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const nextDark = !document.documentElement.classList.contains('dark');
+      localStorage.setItem('rb-theme', nextDark ? 'dark' : 'light');
+      applyTheme(nextDark);
+    });
 
     renderSlide();
   </script>
