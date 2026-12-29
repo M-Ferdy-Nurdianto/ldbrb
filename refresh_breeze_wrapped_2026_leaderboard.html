@@ -805,7 +805,7 @@
         const imgH = isExport ? 'h-[112px]' : 'h-[154px]';
         headerHTML = `
           <div class="flex flex-col items-center text-center mb-3 ${anim(40)}">
-            <span class="inline-block px-2 py-0.5 rounded-full bg-[#bbf7d0] text-[#15803d] font-heading font-extrabold ${isExport ? 'text-[7px]' : 'text-[9px]'} tracking-wider uppercase mb-0.5">
+            <span class="block text-[#15803d] font-heading font-extrabold ${isExport ? 'text-[7px]' : 'text-[9.5px]'} tracking-[0.2em] uppercase mb-1">
               Cheki Leaderboard
             </span>
             <h2 class="font-heading font-black ${headingSize} leading-[1.08] tracking-tight text-[#0f1f14] mb-2.5">
@@ -829,7 +829,7 @@
 
         headerHTML = `
           <div class="flex flex-col items-center text-center mb-3.5 ${anim(40)}">
-            <span class="inline-block px-2 py-0.5 rounded-full bg-[#bbf7d0] text-[#15803d] font-heading font-extrabold ${isExport ? 'text-[7px]' : 'text-[9px]'} tracking-wider uppercase mb-0.5">
+            <span class="block text-[#15803d] font-heading font-extrabold ${isExport ? 'text-[7px]' : 'text-[9.5px]'} tracking-[0.2em] uppercase mb-1">
               Cheki Leaderboard
             </span>
             <h2 class="font-heading font-black ${headingSize} leading-[1.08] tracking-tight text-[#0f1f14] mb-2.5">
@@ -846,7 +846,7 @@
       } else {
         headerHTML = `
           <div class="mb-4 ${anim(40)}">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#bbf7d0] text-[#15803d] font-heading font-extrabold ${isExport ? 'text-[7px]' : 'text-[9px]'} tracking-wider uppercase mb-1.5">
+            <span class="block text-[#15803d] font-heading font-extrabold ${isExport ? 'text-[7px]' : 'text-[9.5px]'} tracking-[0.2em] uppercase mb-1">
               Refresh Breeze · 2026
             </span>
             <h2 class="font-heading font-black ${headingSize} leading-[1.08] tracking-tight">
@@ -1162,26 +1162,12 @@
     window.handleMemberPhotoUpload = handleMemberPhotoUpload;
     window.clearMemberPhoto = clearMemberPhoto;
 
-    // Background Music (starts at 03:57.11 with smooth fade in/out)
+    // Background Music (starts at 03:57.11, instant play/pause)
     const bgMusic = document.getElementById('bgMusic');
     const btnToggleMusic = document.getElementById('btnToggleMusic');
     const musicLabel = document.getElementById('musicLabel');
     const START_TIME = 237.11;
     let musicStarted = false;
-    let fadeRaf = null;
-
-    function fadeVolume(target, durationMs, onDone) {
-      if (fadeRaf) cancelAnimationFrame(fadeRaf);
-      const startVol = bgMusic.volume;
-      const startTime = performance.now();
-      function step(now) {
-        const t = Math.min(1, (now - startTime) / durationMs);
-        bgMusic.volume = startVol + (target - startVol) * t;
-        if (t < 1) fadeRaf = requestAnimationFrame(step);
-        else { fadeRaf = null; if (onDone) onDone(); }
-      }
-      fadeRaf = requestAnimationFrame(step);
-    }
 
     function updateMusicUI() {
       musicLabel.textContent = bgMusic.paused ? 'Play' : 'Musik';
@@ -1200,11 +1186,9 @@
     function startMusicOnce() {
       if (musicStarted || !bgMusic.paused) return;
       seekToStart();
-      bgMusic.volume = 0;
       bgMusic.play().then(() => {
         musicStarted = true;
         updateMusicUI();
-        fadeVolume(1, 300);
       }).catch(() => {
         updateMusicUI();
       });
@@ -1212,23 +1196,17 @@
 
     btnToggleMusic.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (!musicStarted) {
-        seekToStart();
-        bgMusic.volume = 0;
-      }
+      if (!musicStarted) seekToStart();
       if (bgMusic.paused) {
         bgMusic.play().then(() => {
           musicStarted = true;
           updateMusicUI();
-          fadeVolume(1, 250);
         }).catch(() => {
           showToast('Browser memblokir audio, coba klik lagi.');
         });
       } else {
-        fadeVolume(0, 200, () => {
-          bgMusic.pause();
-          updateMusicUI();
-        });
+        bgMusic.pause();
+        updateMusicUI();
       }
     });
 
