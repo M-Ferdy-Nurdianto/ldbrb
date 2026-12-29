@@ -175,18 +175,8 @@
     <span id="musicLabel">Musik</span>
   </button>
 
-  <!-- Floating "Foto Member" Button (Desktop only to keep mobile header clean) -->
-  <button
-    id="btnOpenPhotoModal"
-    type="button"
-    class="hidden sm:flex fixed top-5 right-5 z-40 items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-95 border border-[#15803d]/25 text-[#0f1f14] text-[12px] font-bold shadow-md transition-all"
-    title="Atur foto member untuk avatar slide"
-  >
-    <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-    </svg>
-    <span>Foto Member</span>
-  </button>
+  <!-- Floating "Foto Member" Button removed (all member WebP photos built in) -->
+  <button id="btnOpenPhotoModal" type="button" class="hidden" aria-hidden="true"></button>
 
   <!-- Main 9:16 Story Container -->
   <main id="storyContainer" class="story-shell z-10 flex flex-col justify-between select-none">
