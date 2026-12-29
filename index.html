@@ -162,11 +162,11 @@
   <!-- Background Audio -->
   <audio id="bgMusic" src="song.ogg" loop preload="auto"></audio>
 
-  <!-- Floating Music Toggle Button (Outside 9:16 Card) -->
+  <!-- Floating Music Toggle Button (Outside 9:16 Card on desktop, inside header on mobile) -->
   <button
     id="btnToggleMusic"
     type="button"
-    class="fixed top-3.5 left-3.5 sm:top-5 sm:left-5 z-40 flex items-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-95 border border-[#15803d]/25 text-[#0f1f14] text-[12px] font-bold shadow-md transition-all"
+    class="hidden sm:flex fixed top-5 left-5 z-40 items-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-95 border border-[#15803d]/25 text-[#0f1f14] text-[12px] font-bold shadow-md transition-all"
     title="Putar / jeda musik latar"
   >
     <svg id="musicIconOn" class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -175,11 +175,11 @@
     <span id="musicLabel">Musik</span>
   </button>
 
-  <!-- Floating "Foto Member" Button (Outside 9:16 Card) -->
+  <!-- Floating "Foto Member" Button (Desktop only to keep mobile header clean) -->
   <button
     id="btnOpenPhotoModal"
     type="button"
-    class="fixed top-3.5 right-3.5 sm:top-5 sm:right-5 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-95 border border-[#15803d]/25 text-[#0f1f14] text-[12px] font-bold shadow-md transition-all"
+    class="hidden sm:flex fixed top-5 right-5 z-40 items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#f0fdf4] active:scale-95 border border-[#15803d]/25 text-[#0f1f14] text-[12px] font-bold shadow-md transition-all"
     title="Atur foto member untuk avatar slide"
   >
     <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1211,6 +1211,38 @@
         updateMusicUI();
       }
     });
+
+    // Auto-advance slides smoothly every 4.5s after first interaction
+    let autoSlideTimer = null;
+    let autoSlideEnabled = false;
+    const AUTO_SLIDE_MS = 4500;
+
+    function resetAutoSlide() {
+      clearTimeout(autoSlideTimer);
+      if (!autoSlideEnabled) return;
+      if (currentIndex >= SLIDES.length - 1) return;
+      if (!shareModal.classList.contains('hidden') || !photoModal.classList.contains('hidden')) return;
+      autoSlideTimer = setTimeout(() => {
+        nextSlide();
+        resetAutoSlide();
+      }, AUTO_SLIDE_MS);
+    }
+
+    const origRenderSlide = renderSlide;
+    renderSlide = function () {
+      origRenderSlide();
+      resetAutoSlide();
+    };
+
+    function enableAutoSlide() {
+      if (autoSlideEnabled) return;
+      autoSlideEnabled = true;
+      resetAutoSlide();
+    }
+
+    document.addEventListener('click', enableAutoSlide);
+    document.addEventListener('touchstart', enableAutoSlide, { passive: true });
+    document.addEventListener('keydown', enableAutoSlide);
 
     // Start on first real gesture (retries safely until started)
     document.addEventListener('click', startMusicOnce);
