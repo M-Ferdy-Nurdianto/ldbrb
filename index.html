@@ -1009,6 +1009,8 @@
     }
 
     function nextSlide() {
+      startMusicOnce();
+      enableAutoSlide();
       if (currentIndex < SLIDES.length - 1) {
         currentIndex++;
         renderSlide();
@@ -1016,6 +1018,8 @@
     }
 
     function prevSlide() {
+      startMusicOnce();
+      enableAutoSlide();
       if (currentIndex > 0) {
         currentIndex--;
         renderSlide();
