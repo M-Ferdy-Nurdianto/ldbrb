@@ -700,7 +700,6 @@
         titleGreen: '2026',
         bg: 'linear-gradient(165deg, #f3faf5 0%, #dff2e5 100%)',
         stats: [
-          { value: '352', label: 'Total Cheki' },
           { value: '11', label: 'Event 2026' }
         ],
         message: 'Terima kasih sudah selalu meramaikan booth cheki Refresh Breeze di 2026!'
@@ -853,7 +852,7 @@
               </h2>
             </div>
 
-            <div class="grid grid-cols-2 ${isExport ? 'gap-2' : 'gap-3'} w-full">
+            <div class="grid ${slide.stats.length === 1 ? 'grid-cols-1 max-w-[200px] mx-auto' : 'grid-cols-2'} ${isExport ? 'gap-2' : 'gap-3'} w-full">
               ${gridHTML}
             </div>
 
