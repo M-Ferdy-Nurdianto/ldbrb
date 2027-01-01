@@ -1088,10 +1088,17 @@
 
     async function generateSlideBlob() {
       if (typeof htmlToImage === 'undefined') throw new Error('html-to-image belum siap.');
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+      const isDark = document.documentElement.classList.contains('dark');
+      const rect = exportCard.getBoundingClientRect();
       return await htmlToImage.toBlob(exportCard, {
-        pixelRatio: 3,
+        pixelRatio: 4,
         cacheBust: true,
-        backgroundColor: '#eef7f0'
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+        backgroundColor: isDark ? '#0c140f' : '#eef7f0'
       });
     }
 
