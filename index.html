@@ -761,7 +761,7 @@
       }, 2400);
     }
 
-    function buildSlideHTML(slide, isExport = false) {
+    function buildSlideHTML(slide, isExport = false, highlightRank = 1) {
       const anim = (delayMs, cls = 'anim-item') =>
         isExport ? '' : `${cls}" style="animation-delay:${delayMs}ms`;
 
@@ -929,7 +929,8 @@
       const isCompact = !!slide.compact;
       const rowsHTML = slide.items
         .map((item, idx) => {
-          if (item.rank === 1) {
+          const rankAttr = isExport ? `data-rank="${item.rank}" style="cursor:pointer;` : 'style="';
+          if (item.rank === highlightRank) {
             const pad = isExport ? (isCompact ? 'px-2.5 py-1.5' : 'px-3 py-2.5') : (isCompact ? 'px-3.5 py-2' : 'px-4 py-3.5');
             const rankSize = isExport ? (isCompact ? 'text-[14px]' : 'text-[18px]') : (isCompact ? 'text-[18px]' : 'text-[26px]');
             const nameSize = isExport ? (isCompact ? 'text-[10px]' : 'text-[12px]') : (isCompact ? 'text-[13px]' : 'text-[16px]');
@@ -937,12 +938,12 @@
 
             return `
               <div
+                ${rankAttr}transform: rotate(${slide.tilt || '-1deg'});"
                 class="relative polaroid w-full rounded-sm ${pad} bg-[#15803d] text-white flex items-center justify-between gap-2 ${anim(95, 'anim-pop')}"
-                style="transform: rotate(${slide.tilt || '-1deg'});"
               >
                 <div class="washi-tape" style="width: 44px; height: 12px; top: -7px;"></div>
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="font-heading font-black ${rankSize} leading-none tracking-tighter shrink-0 text-[#bbf7d0]">#1</span>
+                  <span class="font-heading font-black ${rankSize} leading-none tracking-tighter shrink-0 text-[#bbf7d0]">#${item.rank}</span>
                   <span class="${nameSize} font-extrabold truncate">${item.name}</span>
                 </div>
                 <span class="font-heading font-black ${scoreSize} leading-none shrink-0">${item.score}</span>
@@ -956,7 +957,7 @@
           const scoreSize = isExport ? (isCompact ? 'text-[10.5px]' : 'text-[12.5px]') : (isCompact ? 'text-[13.5px]' : 'text-[16px]');
 
           return `
-            <div class="polaroid w-full rounded-sm ${pad} flex items-center justify-between gap-2 ${anim(145 + idx * 45)}">
+            <div ${rankAttr}" class="polaroid w-full rounded-sm ${pad} flex items-center justify-between gap-2 ${anim(145 + idx * 45)}">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="font-heading font-black ${rankSize} leading-none tracking-tight shrink-0 text-[#15803d]">#${item.rank}</span>
                 <span class="${nameSize} font-bold text-[#0f1f14] truncate">${item.name}</span>
@@ -1069,13 +1070,23 @@
     btnPrev.addEventListener('click', (e) => { e.stopPropagation(); prevSlide(); });
     btnNext.addEventListener('click', (e) => { e.stopPropagation(); nextSlide(); });
 
+    let exportHighlightRank = 1;
+
     function openShareModal() {
       const slide = SLIDES[currentIndex];
+      exportHighlightRank = 1;
       exportBg.style.background = slide.bg;
-      exportContent.innerHTML = buildSlideHTML(slide, true);
+      exportContent.innerHTML = buildSlideHTML(slide, true, exportHighlightRank);
       shareModal.classList.remove('hidden');
       shareModal.classList.add('flex');
     }
+
+    exportContent.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-rank]');
+      if (!row) return;
+      exportHighlightRank = Number(row.dataset.rank);
+      exportContent.innerHTML = buildSlideHTML(SLIDES[currentIndex], true, exportHighlightRank);
+    });
 
     function closeShareModal() {
       shareModal.classList.add('hidden');
